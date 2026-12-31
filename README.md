@@ -1,8 +1,8 @@
-[![声屿 · 剪掉口水词，留住你的语气](docs/assets/share.png)](https://kaelinda.github.io/voice-island-releases/)
+[![声屿 · 剪掉口水词，留住你的语气](docs/assets/share-tape.png)](https://kaelinda.github.io/voice-island-releases/)
 
 # 声屿 · 中文播客剪辑工作台
 
-[下载 Mac 版 v0.3.4](https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/Voice-Island-0.3.4-mac-arm64.dmg)　·　[在线试听](https://kaelinda.github.io/voice-island-releases/#listen)　·　[浏览工作台](https://kaelinda.github.io/voice-island-releases/#workspace)　·　[版本记录](CHANGELOG.md)
+[下载 Mac 版 v0.3.4](https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/Voice-Island-0.3.4-mac-arm64.dmg)　·　[在线试听](https://kaelinda.github.io/voice-island-releases/#listen)　·　[浏览工作台](https://kaelinda.github.io/voice-island-releases/#workspace)　·　[导出示例](https://kaelinda.github.io/voice-island-releases/#outputs)　·　[版本记录](CHANGELOG.md)
 
 导入一条中文播客录音，声屿会找出「嗯」「呃」、重复起句等片段。勾选想剪的地方，来回切换原声和剪后试听。导出新的 MP3 时，原始录音仍留在原处。
 
