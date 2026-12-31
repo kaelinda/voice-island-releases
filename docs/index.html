@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fcf5e6">
-  <title>声屿｜为中文播客做的 Mac 音频剪辑工具</title>
-  <meta name="description" content="在精剪里勾选口水词，随时切回原声试听。声屿在 Mac 本地转写、定位和剪辑中文播客，导出 MP3、字幕和节目笔记。">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>声屿｜Mac 上的中文播客剪辑工具</title>
+  <meta name="description" content="用声屿在 Mac 上剪中文播客。对比同一段录音的原声和剪后效果，勾选想去掉的口水词，导出 MP3、字幕和节目笔记。">
   <link rel="canonical" href="https://kaelinda.github.io/voice-island-releases/">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
   <meta property="og:title" content="声屿 · 剪掉口水词，留住你的语气">
-  <meta property="og:description" content="给中文播客的 Mac 剪辑工作台。试听同一段录音，听听两处剪口带来的变化。">
+  <meta property="og:description" content="在 Mac 上剪中文播客。用同一段录音，听听剪掉「嗯」和重复的「我想」有什么不同。">
   <meta property="og:url" content="https://kaelinda.github.io/voice-island-releases/">
-  <meta property="og:image" content="https://kaelinda.github.io/voice-island-releases/assets/share.png">
+  <meta property="og:image" content="https://kaelinda.github.io/voice-island-releases/assets/share-tape.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="声屿。海岛、灯塔与橙色夕阳。">
+  <meta property="og:image:alt" content="声屿与《海边的录音机》磁带，标签上印着海岛和灯塔。">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
-  <link rel="preload" href="assets/island.webp" as="image">
-  <link rel="stylesheet" href="assets/font.css">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="index.js"></script>
+  <link rel="preload" href="assets/cassette.webp" as="image">
+  <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=tape">
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="index.js?v=tape"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -32,7 +34,11 @@
     <symbol id="expand-ic" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
     <symbol id="close-ic" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
     <symbol id="wave-ic" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4"/></symbol>
-    <symbol id="file-ic" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8ZM14 3v5h5M9 12h6m-6 4h4"/></symbol>
+    <symbol id="next-ic" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="scissors-ic" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="3.2"/><circle cx="5.5" cy="18" r="3.2"/><path d="m8 8 13 12M8 16 21 4"/></symbol>
+    <symbol id="text-ic" viewBox="0 0 24 24"><path d="M4 5h16M4 12h12M4 19h14"/></symbol>
+    <symbol id="subs-ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 11h2m4 0h6M6 15h6m4 0h2"/></symbol>
+    <symbol id="note-ic" viewBox="0 0 24 24"><rect x="5" y="2.5" width="16" height="19" rx="2"/><path d="M2.5 7H7m-4.5 5H7m-4.5 5H7m4-9h6m-6 4h4"/></symbol>
   </svg>
   <a class="skip" href="#listen">跳到试听</a>
   <header class="wrap topbar">
@@ -40,75 +46,103 @@
     <nav aria-label="主导航">
       <a href="#listen">试听对比</a>
       <a href="#workspace">工作台</a>
-      <a class="nav-faq" href="#faq">常见问题</a>
-      <a class="github" href="https://github.com/kaelinda/voice-island-releases">GitHub <svg aria-hidden="true"><use href="#arrow-ic"/></svg></a>
+      <a href="#outputs">导出示例</a>
+      <a href="#faq">常见问题</a>
       <a class="mobile-dl" href="#download">下载</a>
     </nav>
+    <a class="github" href="https://github.com/kaelinda/voice-island-releases">GitHub <svg aria-hidden="true"><use href="#arrow-ic"/></svg></a>
   </header>
-  <main>
-    <section class="hero" aria-labelledby="headline">
-      <img class="island" src="assets/island.webp" fetchpriority="high" alt="" width="1983" height="793">
-      <div class="wrap hero-inner">
-        <h1 class="ts-title" id="headline">剪掉<span class="cross">口水词<svg aria-hidden="true" viewBox="0 0 260 38" preserveAspectRatio="none"><path pathLength="1" d="M4 33Q108 9 254 6"/></svg></span>，<br>留住你的语气。</h1>
-        <p>声屿是一款为中文播客做的 Mac 剪辑工具。<br class="wide">选中多余的「嗯」和重复的词，切回原声试听。</p>
+
+  <main class="overflow-x-hidden w-full max-w-full">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="hero-copy">
+        <h1 class="max-w-5xl" id="headline">剪掉<span class="cross">口水词<svg aria-hidden="true" viewBox="0 0 280 46" preserveAspectRatio="none"><path pathLength="1" d="M6 38Q103 16 274 7"/></svg></span>，<br>留住你的语气。</h1>
+        <p>声屿在 Mac 上帮你剪中文播客。<br>自动标出「嗯」和重复的话，听过再决定剪哪处。</p>
         <div class="actions">
-          <a class="btn ts-button" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/Voice-Island-0.3.4-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
-          <a class="listen-link" href="#listen" id="hero-play"><span><svg aria-hidden="true"><use href="#play-ic"/></svg></span>试听剪前剪后</a>
+          <a class="btn" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/Voice-Island-0.3.4-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
+          <a class="btn listen-link" href="#listen" id="hero-play"><svg aria-hidden="true"><use href="#play-ic"/></svg>试听剪前剪后</a>
         </div>
-        <p class="specs"><span class="release">v0.3.4</span> <i>·</i> Apple 芯片 <i>·</i> macOS 13+ <i>·</i> <a href="#install">未公证，查看安装说明</a></p>
+        <p class="specs">Apple 芯片 <i>·</i> macOS 13 及以上 <i>·</i> <a href="#install">未公证，查看安装说明</a></p>
       </div>
+      <a class="tape" id="tape" href="#listen" aria-label="播放《海边的录音机》">
+        <span class="cassette">
+          <img src="assets/cassette.webp" alt="" width="1536" height="1024" fetchpriority="high">
+          <span class="reel left"></span><span class="reel right"></span>
+        </span>
+      </a>
     </section>
 
-    <section class="sample" id="listen" aria-labelledby="sample-title">
-      <div class="wrap compact">
-        <div class="sample-head">
-          <div class="track-name">
-            <svg aria-hidden="true"><use href="#wave-ic"/></svg>
-            <h2 id="sample-title">海边的录音机</h2><span>15 秒合成示例</span>
-          </div>
-          <div class="segmented js-only" role="group" aria-label="选择试听版本" id="versions">
-            <button type="button" aria-pressed="true">原声</button>
-            <button type="button" aria-pressed="false">剪后</button>
-          </div>
+    <section class="sample wrap" id="listen" aria-labelledby="sample-title">
+      <div class="sample-head">
+        <div class="track-name">
+          <svg aria-hidden="true"><use href="#wave-ic"/></svg>
+          <h2 id="sample-title">海边的录音机</h2><span>15 秒合成示例</span>
         </div>
-        <div class="player js-only">
-          <button id="play" type="button" aria-label="播放示例"><svg aria-hidden="true"><use href="#play-ic"/></svg></button>
-          <div class="wave">
-            <canvas aria-hidden="true"></canvas>
-            <input type="range" min="0" max="15" value="0" step="0.01" aria-label="试听进度" aria-valuetext="0 秒，共 15 秒">
-          </div>
-          <div class="clock" aria-hidden="true"><span id="time">00:00</span> / <span id="duration">00:15</span></div>
+        <div class="segmented js-only" role="group" aria-label="选择试听版本" id="versions">
+          <button type="button" aria-pressed="true">原声</button>
+          <button type="button" aria-pressed="false">剪后</button>
         </div>
-        <div class="spoken" id="spoken">
-          <span>第一次去海边的时候，我，</span><button class="word" type="button" data-back="2.34" aria-label="回到原声，听「嗯」前后">嗯，</button><span>带了一台录音机。</span><wbr><button class="word" type="button" data-back="5.16" aria-label="回到原声，听重复的「我想」">我想，</button><span>我想录下海浪的声音。</span><span>后来发现，录得最清楚的，是爸爸的笑声。</span>
-        </div>
-        <div class="sample-footer">
-          <span role="status" id="sample-info">点橙色的词回听原声，切到剪后听接缝。</span>
-          <a class="text-link" download="海边的录音机.mp3" href="assets/original.mp3"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载原声</a>
-        </div>
-        <audio id="raw" preload="metadata" controls aria-label="原声" src="assets/original.mp3"></audio>
-        <audio id="edited" preload="metadata" controls aria-label="剪后" src="assets/edited.mp3"></audio>
       </div>
+      <div class="player js-only">
+        <button id="play" type="button" aria-label="播放示例"><svg aria-hidden="true"><use href="#play-ic"/></svg></button>
+        <div class="wave">
+          <canvas aria-hidden="true"></canvas>
+          <input type="range" min="0" max="15" value="0" step="0.01" aria-label="试听进度" aria-valuetext="0 秒，共 15 秒">
+        </div>
+        <div class="clock" aria-hidden="true"><span id="time">00:00</span> / <span id="duration">00:15</span></div>
+      </div>
+      <div class="spoken" id="spoken">
+        <span>第一次去海边的时候，我，</span><button class="word" type="button" disabled data-back="2.34" aria-label="回到原声，听「嗯」前后">嗯，</button><span>带了一台录音机。</span><wbr><button class="word" type="button" disabled data-back="5.16" aria-label="回到原声，听重复的「我想」">我想，</button><span>我想录下海浪的声音。</span><span>后来发现，录得最清楚的，是爸爸的笑声。</span>
+      </div>
+      <div class="sample-footer">
+        <span role="status" id="sample-info" class="js-only">点橙色的词回听原声，边听边切换。</span>
+        <a class="text-link" download="海边的录音机.mp3" href="assets/original.mp3"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载原声</a>
+      </div>
+      <audio id="raw" preload="metadata" controls aria-label="原声" src="assets/original.mp3"></audio>
+      <audio id="edited" preload="metadata" controls aria-label="剪后" src="assets/edited.mp3"></audio>
     </section>
 
     <section class="work wrap" id="workspace" aria-labelledby="work-title">
-      <div class="work-top">
-        <h2 id="work-title">一边读稿，一边剪。</h2>
-        <div class="tabs js-only" role="tablist" aria-label="查看不同工作台">
-          <button role="tab" id="tab-cut" aria-controls="panel" aria-selected="true">音频精剪</button>
-          <button role="tab" id="tab-changes" aria-controls="panel" aria-selected="false" tabindex="-1">逐字稿</button>
-          <button role="tab" id="tab-subtitles" aria-controls="panel" aria-selected="false" tabindex="-1">字幕</button>
-          <button role="tab" id="tab-notes" aria-controls="panel" aria-selected="false" tabindex="-1">节目笔记</button>
-        </div>
+      <div class="rail">
+        <h2 id="work-title">一边读稿，<br>一边剪播客。</h2>
+        <nav class="tools" aria-label="工作台演示">
+          <a href="#cut" aria-current="true"><svg aria-hidden="true"><use href="#scissors-ic"/></svg>音频精剪</a>
+          <a href="#changes"><svg aria-hidden="true"><use href="#text-ic"/></svg>逐字稿</a>
+          <a href="#subtitles"><svg aria-hidden="true"><use href="#subs-ic"/></svg>字幕</a>
+          <a href="#notes"><svg aria-hidden="true"><use href="#note-ic"/></svg>节目笔记</a>
+        </nav>
+        <p class="caption">声屿 0.3.4 实机截图，使用演示项目</p>
       </div>
-      <figure id="panel" role="tabpanel" aria-labelledby="tab-cut">
-        <figcaption id="explain">逐处试听「嗯」和重复的半句话。要多留一点气口，就把剪口往回调 20 毫秒。</figcaption>
-        <a class="screen" href="screenshots/cut.webp" aria-label="放大音频精剪截图">
-          <img id="product" loading="lazy" src="screenshots/cut.webp" width="2784" height="1764" alt="音频精剪工作台里逐条勾选口水词，右侧调剪口，底部看整段波形">
-          <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
-        </a>
-      </figure>
-      <p class="caption">声屿 0.3.4 实际界面 · 截图使用演示项目</p>
+      <div class="gallery">
+        <figure id="cut">
+          <a class="screen" href="screenshots/cut.webp" aria-label="放大音频精剪截图">
+            <img loading="lazy" src="screenshots/cut.webp" width="2784" height="1764" alt="精剪工作台左侧勾选口水词，右侧微调剪口，底部是整段录音的波形">
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
+          </a>
+          <figcaption><h3>单独听一处，也能听整期</h3><p>勾选想剪掉的片段，打开「过滤口水词」听整期效果。想多留一点气口，可以微调剪口，每次 <span class="unit">20 毫秒</span>。</p></figcaption>
+        </figure>
+        <figure id="changes">
+          <a class="screen" href="screenshots/changes.webp" aria-label="放大逐字稿截图">
+            <img loading="lazy" src="screenshots/changes.webp" width="2784" height="1764" alt="逐字稿逐句对照原文和净稿，右侧是本期词表和校对建议">
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
+          </a>
+          <figcaption><h3>拿不准的人名，点一下回听</h3><p>把人名、书名加进本期词表，对照原文确认修改。逐字稿里改了字，原声照样保留。</p></figcaption>
+        </figure>
+        <figure id="subtitles">
+          <a class="screen" href="screenshots/subtitles.webp" aria-label="放大字幕截图">
+            <img loading="lazy" src="screenshots/subtitles.webp" width="2784" height="1764" alt="字幕工作台显示逐句的起止时间和 SRT 导出入口">
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
+          </a>
+          <figcaption><h3>字幕跟着剪后的声音走</h3><p>逐句校对字幕，导出「剪后字幕」就能匹配新 MP3。也可以保留原声时间，另存一份 SRT。</p></figcaption>
+        </figure>
+        <figure id="notes">
+          <a class="screen" href="screenshots/notes.webp" aria-label="放大节目笔记截图">
+            <img loading="lazy" src="screenshots/notes.webp" width="2784" height="1764" alt="节目笔记中可以修改标题、简介和章节，也能按时间回听">
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
+          </a>
+          <figcaption><h3>只换简介，保留写好的章节</h3><p>用净稿生成节目笔记，按章节回听。使用「AI 整理」时，标题、简介和章节可以分开替换。</p></figcaption>
+        </figure>
+      </div>
       <dialog id="viewer" aria-label="工作台截图">
         <form method="dialog"><button aria-label="关闭截图"><svg aria-hidden="true"><use href="#close-ic"/></svg></button></form>
         <div class="viewport"><img alt="工作台截图"></div>
@@ -116,69 +150,102 @@
     </section>
 
     <section class="results" id="outputs" aria-labelledby="outputs-title">
-      <div class="wrap compact split">
+      <div class="wrap split grid-flow-dense">
         <div class="copy">
-          <h2 id="outputs-title">剪掉两处，<br>章节也跟着走。</h2>
-          <p>这段示例剪短了 1.51 秒，第三章从 00:11 移到了 00:09。导出「剪后字幕」和「剪后笔记」，时间就能对齐新的 MP3。</p>
-          <div class="files" aria-label="下载剪后示例文件">
+          <h2 id="outputs-title">剪掉两处，<br>章节也对得上。</h2>
+          <p>录音短了 1.51 秒，第三章从 <time datetime="PT11S">00:11</time> 提前到 <time datetime="PT9S">00:09</time>。点章节或字幕，听听对应的那句话。</p>
+          <div class="files" role="group" aria-label="下载剪后示例文件">
             <a class="text-link" href="assets/edited.mp3" download="海边的录音机-剪后.mp3"><svg aria-hidden="true"><use href="#download-ic"/></svg>音频 MP3</a>
             <a class="text-link" href="assets/edited.srt" download="海边的录音机-剪后.srt"><svg aria-hidden="true"><use href="#download-ic"/></svg>字幕 SRT</a>
             <a class="text-link" href="assets/episode.md" download="海边的录音机-节目笔记.md"><svg aria-hidden="true"><use href="#download-ic"/></svg>笔记 MD</a>
           </div>
         </div>
-        <article class="notes" aria-labelledby="episode">
-          <div class="paper-heading"><svg aria-hidden="true"><use href="#file-ic"/></svg>节目笔记示例<span>剪后时间轴</span></div>
-          <h3 id="episode">海边的录音机</h3>
-          <p>第一次去海边，我带着录音机想把海浪带回家。可多年以后，按下播放键，最清楚的却是爸爸的笑声。</p>
-          <ol>
-            <li><a href="assets/edited.mp3#t=0" data-seek="0"><svg aria-hidden="true"><use href="#play-ic"/></svg><time datetime="PT0S">00:00</time>第一次带着录音机去海边</a></li>
-            <li><a href="assets/edited.mp3#t=5" data-seek="5"><svg aria-hidden="true"><use href="#play-ic"/></svg><time datetime="PT5S">00:05</time>想把海浪带回家</a></li>
-            <li><a href="assets/edited.mp3#t=9" data-seek="9"><svg aria-hidden="true"><use href="#play-ic"/></svg><time datetime="PT9S">00:09</time>录得最清楚的声音</a></li>
-          </ol>
-        </article>
+        <div class="proof" role="region" aria-roledescription="轮播" aria-label="剪后成品预览">
+          <div class="paper-heading">
+            <h3><img src="assets/shore.webp" loading="lazy" alt="" width="520" height="293">海边的录音机</h3>
+            <div class="pager js-only">
+              <button aria-label="上一个示例"><svg aria-hidden="true"><use href="#next-ic"/></svg></button>
+              <button aria-label="下一个示例"><svg aria-hidden="true"><use href="#next-ic"/></svg></button>
+            </div>
+          </div>
+          <div class="examples" aria-live="polite">
+            <article class="example">
+              <h4>节目笔记</h4>
+              <p>第一次去海边，我带着录音机想把海浪带回家。可多年以后，按下播放键，最清楚的却是爸爸的笑声。</p>
+              <ol>
+                <li><a href="assets/edited.mp3#t=0" data-seek="0"><svg aria-hidden="true"><use href="#play-ic"/></svg><time datetime="PT0S">00:00</time>第一次带着录音机去海边</a></li>
+                <li><a href="assets/edited.mp3#t=5" data-seek="5"><svg aria-hidden="true"><use href="#play-ic"/></svg><time datetime="PT5S">00:05</time>想把海浪带回家</a></li>
+                <li><a href="assets/edited.mp3#t=9" data-seek="9"><svg aria-hidden="true"><use href="#play-ic"/></svg><time datetime="PT9S">00:09</time>录得最清楚的声音</a></li>
+              </ol>
+            </article>
+            <article class="example" inert>
+              <h4>剪后字幕 · SRT</h4>
+              <ol class="cues">
+                <li><a href="assets/edited.mp3#t=0.24" data-seek="0.24"><time datetime="PT0.24S">00:00.240</time>第一次去海边的时候，我</a></li>
+                <li><a href="assets/edited.mp3#t=3.442" data-seek="3.442"><time datetime="PT3.442S">00:03.442</time>带了一台录音机，我想录下海浪的声音，后来发现</a></li>
+                <li><a href="assets/edited.mp3#t=9.766" data-seek="9.766"><time datetime="PT9.766S">00:09.766</time>录的最清楚的是爸爸的笑声。</a></li>
+              </ol>
+            </article>
+            <article class="example" inert>
+              <h4>剪后录音 · MP3</h4>
+              <blockquote>“第一次去海边的时候，我带了一台录音机。我想录下海浪的声音。后来发现，录得最清楚的，是爸爸的笑声。”</blockquote>
+              <a class="text-link" href="assets/edited.mp3" data-seek="0"><svg aria-hidden="true"><use href="#play-ic"/></svg>听剪后录音</a>
+            </article>
+          </div>
+          <div class="pages js-only" role="group" aria-label="选择预览内容">
+            <button aria-label="预览节目笔记" aria-pressed="true"></button>
+            <button aria-label="预览剪后字幕" aria-pressed="false"></button>
+            <button aria-label="预览剪后录音" aria-pressed="false"></button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="faq wrap compact" id="faq" aria-labelledby="faq-title">
+    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">常见问题</h2>
       <div class="questions">
         <details open>
-          <summary>录音会上传吗？需要配置 AI 吗？</summary>
-          <p>转写、定位口水词和剪音频都在 Mac 本地完成，无需 API Key。只有主动使用 AI 校对或整理笔记时，声屿才会请你确认是否发送相关文字。</p>
-          <p>可在「AI 设置」里填写兼容服务的 Base URL、模型名和 API Key，也可以连接本机已安装的 Claude Code 或 Codex。连接本机工具时，文字仍可能发往它使用的模型服务。</p>
+          <summary>剪口水词需要联网吗？</summary>
+          <p>导入录音后，转写、标记口水词和剪辑都在 Mac 本地完成，无需 API Key。安装包已包含转写模型和音频工具。</p>
         </details>
         <details>
-          <summary>能处理哪种录音？</summary>
-          <p>支持 MP3 和 AAC 编码的 M4A。建议先用一段单人普通话录音试试。多人重叠说话、连读或背景声较重时，可能漏掉口水词或剪得太紧，导出前值得逐处回听。</p>
+          <summary>适合什么样的录音？</summary>
+          <p>可以导入 MP3 和 AAC 编码的 M4A。建议先试一段单人普通话录音。多人同时说话、连读或背景嘈杂时，可能漏标或剪得太紧，导出前请回听剪口。</p>
         </details>
         <details>
-          <summary>改了逐字稿，会剪掉原录音吗？</summary>
-          <p>改错字只影响文字。去掉声音要在「精剪」里勾选片段，打开「过滤口水词」可试听。导出会另存一条 MP3，原录音保留。项目会引用原文件，请把它留在导入时的位置。</p>
+          <summary>改了逐字稿，原录音也会变吗？</summary>
+          <p>改字只影响逐字稿。在「精剪」里勾选片段，打开「过滤口水词」试听，导出时会另存一条 MP3。项目还要读取原录音，请把原文件留在导入时的位置。</p>
         </details>
         <details>
-          <summary>只想换节目简介，能保留自己写的章节吗？</summary>
-          <p>可以。在「笔记」里打开「AI 整理」，预览后只勾选「节目简介」。标题、简介和章节时间轴可以分别决定是否替换。</p>
+          <summary>使用 AI 校对和整理笔记时，会发送什么？</summary>
+          <p>经你确认后，声屿会把需要校对或整理的文字发给你选的服务或工具。</p>
+          <p>在「AI 设置」中填写兼容服务的 Base URL、模型名和 API Key，或连接 Mac 上的 Claude Code、Codex。本机工具也可能把文字传给它使用的模型服务。</p>
         </details>
         <details id="install">
-          <summary>怎样安装？Mac 提示无法验证开发者怎么办？</summary>
-          <p>下载 DMG，打开后把「声屿」拖到「应用程序」，再从那里启动。需要 Apple 芯片和 macOS 13 或更新版本，转写模型和音频工具已随包提供。</p>
-          <p>0.3.4 使用临时签名，未使用 Apple Developer ID 签名，也未经过 Apple 公证，macOS 可能阻止首次打开。请先确认下载来源，核对<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/SHA256SUMS.txt">文件校验值</a>，并参阅 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac">Apple 安装说明</a>。</p>
+          <summary>怎么安装？Mac 提示无法验证开发者怎么办？</summary>
+          <p>需要使用 Apple 芯片、运行 macOS 13 或更新版本的 Mac。下载并打开 DMG，把「声屿」拖进「应用程序」，再从那里打开。</p>
+          <p>0.3.4 使用临时签名，未使用 Apple Developer ID 签名，也未经过 Apple 公证。macOS 可能阻止首次打开。请先确认下载来源，核对<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/SHA256SUMS.txt">文件校验值</a>，并参阅 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac">Apple 安装说明</a>。</p>
         </details>
       </div>
     </section>
+    <div class="ribbon">
+      <div class="repeats" aria-hidden="true">
+        <span>第一次去海边的时候，我，<s>嗯，</s>带了一台录音机。<s>我想，</s>我想录下海浪的声音。后来发现，录得最清楚的，是爸爸的笑声。<svg><use href="#wave-ic"/></svg></span>
+      </div>
+      <button class="js-only" aria-label="暂停滚动文字"><svg aria-hidden="true"><use href="#pause-ic"/></svg></button>
+    </div>
     <section class="download" id="download" aria-labelledby="download-title">
-      <div class="wrap compact">
-        <div>
-          <h2 id="download-title">用自己的录音试试。</h2>
-          <p>声屿 0.3.4 <i>·</i> Apple 芯片 <i>·</i> macOS 13+ <i>·</i> 约 350 MB</p>
-          <p class="notice">此版本未经 Apple 公证。<a href="#install">查看安装说明</a></p>
-        </div>
-        <a class="btn ts-button" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/Voice-Island-0.3.4-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
+      <img src="assets/island.webp" alt="" width="1983" height="793" loading="lazy">
+      <div class="wrap">
+        <h2 id="download-title">用自己的录音试试。</h2>
+        <p>声屿 0.3.4 <i>·</i> Apple 芯片 <i>·</i> macOS 13+ <i>·</i> 约 350 MB</p>
+        <a class="btn" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/Voice-Island-0.3.4-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
+        <p class="notice">此版本未经 Apple 公证。<a href="#install">查看安装说明</a></p>
       </div>
     </section>
   </main>
   <footer>
-    <div class="wrap compact">
+    <div class="wrap">
       <a class="brand" href="#top"><img src="assets/mark.svg" width="28" height="26" alt="">声屿</a>
       <nav aria-label="其他链接">
         <a href="https://github.com/kaelinda/voice-island-releases/releases">版本更新</a>
@@ -186,7 +253,7 @@
         <a href="https://github.com/kaelinda/voice-island-releases/blob/main/NOTICE.md">第三方许可</a>
       </nav>
     </div>
-    <p class="wrap compact attribution">本地转写使用 <a href="https://huggingface.co/FunAudioLLM/SenseVoiceSmall">SenseVoiceSmall</a>（FunAudioLLM / FunASR，Alibaba Group）。音频处理使用 FFmpeg（LGPL 2.1+）及 LAME。<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/audio-tools-source-9.1.tar.gz">下载音频工具源码及构建脚本</a></p>
+    <p class="wrap attribution">本地转写使用 <a href="https://huggingface.co/FunAudioLLM/SenseVoiceSmall">SenseVoiceSmall</a>（FunAudioLLM / FunASR，Alibaba Group）。音频处理使用 FFmpeg（LGPL 2.1+）及 LAME。<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.4/audio-tools-source-9.1.tar.gz">下载音频工具源码及构建脚本</a></p>
   </footer>
 </body>
 </html>

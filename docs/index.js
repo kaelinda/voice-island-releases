@@ -6,15 +6,20 @@ const tracks = [$('#raw'), $('#edited')]
 const switcher = Array.from($('#versions').children)
 const words = Array.from(document.querySelectorAll('.word'))
 const play = $('#play')
+const tape = $('#tape')
+const phrases = [...document.querySelectorAll('#spoken span')]
 const slider = $('.wave input')
 const wave = $('.wave canvas')
 const ctx = wave.getContext('2d')
 const status = $('#sample-info')
+const rawHint = status.textContent
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
 // Original-time cut boundaries from the public sample's export.
 const cuts = [[3.355, 4.113], [6.039, 6.795]]
 const durations = [15, 13.486]
+// Original recording times for the four phrases on either side of the two cuts.
+const speech = [[.24, cuts[0][0]], [cuts[0][1], cuts[1][0]], [cuts[1][1], 9.86], [9.86, 15]]
 let version = 0
 let track = tracks[0]
 let raf = 0
@@ -81,12 +86,17 @@ function draw(t) {
 
 function render() {
   const t = track.ended ? durations[version] : Math.min(durations[version], track.currentTime)
-  $('#time').textContent = clock(t)
+  if ($('#time').textContent !== clock(t)) $('#time').textContent = clock(t)
   slider.value = String(t)
   slider.setAttribute('aria-valuetext', t.toFixed(1) + ' 秒，共 ' + durations[version].toFixed(1) + ' 秒')
   words.forEach((w, i) => {
     const [a,b] = cuts[i]
     w.classList.toggle('hearing', !version && t >= a && t < b)
+  })
+  const original = version ? otherTime(t, 1) : t
+  phrases.forEach((phrase, i) => {
+    const [start, end] = speech[i]
+    phrase.classList.toggle('speaking', !track.paused && original >= start && original < end)
   })
   draw(t)
 }
@@ -97,6 +107,9 @@ function tick() {
 function transport() {
   cancelAnimationFrame(raf)
   const playing = !track.paused && !track.ended
+  tape.classList.toggle('playing', playing)
+  tape.title = (playing ? '暂停' : '播放') + '《海边的录音机》'
+  tape.setAttribute('aria-label', tape.title)
   play.setAttribute('aria-label', playing ? '暂停示例' : track.ended ? '重播示例' : '播放示例')
   play.querySelector('use').setAttribute('href', playing ? '#pause-ic' : '#play-ic')
   tick()
@@ -127,7 +140,7 @@ function choose(next, at, resume = !track.paused) {
   switcher.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === version)))
   status.textContent = version
     ? '剪去「嗯」和一次「我想」，共缩短 1.51 秒。'
-    : '点橙色的词回听原声，切到剪后听接缝。'
+    : rawHint
   slider.max = durations[version]
   $('#duration').textContent = clock(durations[version])
   transport()
@@ -142,13 +155,30 @@ for (const audio of tracks) {
     audio.addEventListener(event, () => { if (track === audio) transport() })
   }
 }
-play.addEventListener('click', () => track.paused ? start() : track.pause())
+function togglePlayback() {
+  if (track.paused) start()
+  else track.pause()
+}
+play.addEventListener('click', togglePlayback)
+tape.setAttribute('role', 'button')
+tape.addEventListener('keydown', (event) => {
+  if (event.key !== ' ') return
+  event.preventDefault()
+  if (!event.repeat) togglePlayback()
+})
+tape.addEventListener('click', (event) => {
+  event.preventDefault()
+  togglePlayback()
+})
 switcher.forEach((btn, i) => btn.addEventListener('click', () => choose(i)))
 slider.addEventListener('input', () => {
   track.currentTime = slider.valueAsNumber
   render()
 })
-words.forEach((word) => word.addEventListener('click', () => choose(0, Number(word.dataset.back), true)))
+for (const word of words) {
+  word.disabled = false
+  word.addEventListener('click', () => choose(0, Number(word.dataset.back), true))
+}
 $('#hero-play').addEventListener('click', (event) => {
   event.preventDefault()
   choose(0, 0, true)
@@ -165,58 +195,163 @@ new ResizeObserver(render).observe(wave)
 render()
 tracks.forEach(a => a.controls = false)
 
-// Keep the full-size link usable even if dialog support is absent.
-const walkthrough = [
-  [$('#explain').textContent, $('#product').alt],
-  ['左边对照原文和净稿，点一句就能回听。把人名、书名加进本期词表，再逐条确认纠错建议。', '逐字稿的改动视图，逐行对照原文和净稿，右边是词表与校对工具'],
-  ['对照每句话的起止时间改字幕，导出 SRT 时可选用原声时间或剪后时间。', '字幕校对工作台显示逐句时间区间和 SRT 导出入口'],
-  ['用净稿生成节目笔记，点击章节回听。AI 整理后，标题、简介和章节可以分开替换。', '节目笔记包含可编辑的标题、简介、章节时间轴和章节试听']
-]
-const tabs = Array.from(document.querySelectorAll('[role=tab]'))
-const product = $('#product')
-const screenLink = $('.screen')
-const viewer = $('#viewer')
-function showTab(index) {
-  const active = tabs[index]
-  const file = 'screenshots/' + active.id.slice(4) + '.webp'
-  tabs.forEach((tab,i) => {
-    tab.tabIndex = i === index ? 0 : -1
-    tab.setAttribute('aria-selected', String(i === index))
+// A single gallery supports the desktop scroll tour and small-screen tabs.
+const tour = $('#workspace')
+const rail = $('.rail')
+const tools = [...tour.querySelectorAll('.tools a')]
+const figures = [...tour.querySelectorAll('figure')]
+const desktop = matchMedia('(min-width: 1024px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)')
+let current = 0
+let tourMotion
+
+function highlight(index) {
+  current = index
+  tools.forEach((tool, i) => {
+    if (i === index) tool.setAttribute('aria-current', 'true')
+    else tool.removeAttribute('aria-current')
+    figures[i].classList.toggle('current', i === index)
   })
-  $('#panel').setAttribute('aria-labelledby', active.id)
-  $('#explain').textContent = walkthrough[index][0]
-  screenLink.href = file
-  screenLink.setAttribute('aria-label','放大' + active.textContent + '截图')
-  product.alt = walkthrough[index][1]
-  product.src = file
-  if (!reduced.matches) product.animate([{ opacity:.64 },{ opacity:1 }], {duration:200})
 }
-tabs.forEach((tab,i) => {
-  tab.addEventListener('click', () => showTab(i))
-  tab.addEventListener('keydown', (event) => {
-    const target = {ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key]
-    if (target === undefined) return
+
+function goToView(index, behavior = 'auto') {
+  if (tourMotion) figures[index].scrollIntoView({ block: 'center', behavior })
+  else highlight(index)
+}
+
+tools.forEach((tool, i) => {
+  tool.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
     event.preventDefault()
-    tabs[target].focus()
-    showTab(target)
+    goToView(i)
+  })
+  tool.addEventListener('keydown', (event) => {
+    const next = {
+      ArrowRight: (i + 1) % tools.length,
+      ArrowLeft: (i + tools.length - 1) % tools.length,
+      Home: 0,
+      End: tools.length - 1,
+    }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    tools[next].focus({ preventScroll: true })
+    goToView(next)
   })
 })
-screenLink.addEventListener('click', (event) => {
-  if (!viewer.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  const photo = viewer.querySelector('img')
-  photo.src = product.src
-  photo.alt = product.alt
-  viewer.showModal()
-  $('.viewport').scrollTo(0,0)
-})
-viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close() })
-const install = $('#install')
-function openInstructions() {
-  install.open = true
-  install.scrollIntoView({ block: 'start' })
+
+function setupTour() {
+  tourMotion?.revert()
+  tourMotion = undefined
+  const { gsap, ScrollTrigger } = window
+  const scrollTour = desktop.matches && gsap && ScrollTrigger
+  tour.classList.toggle('compact', !scrollTour)
+  highlight(scrollTour ? 0 : current)
+  if (!scrollTour) return
+  gsap.registerPlugin(ScrollTrigger)
+  const gallery = $('.gallery')
+  const halfGap = () => parseFloat(getComputedStyle(gallery).rowGap) / 2
+  tourMotion = gsap.context(() => {
+    ScrollTrigger.create({
+      trigger: rail,
+      start: 'center center',
+      endTrigger: gallery,
+      end: () => 'bottom center+=' + rail.offsetHeight / 2,
+      pin: true,
+      pinSpacing: false,
+      invalidateOnRefresh: true,
+      onRefresh() {
+        const middle = innerHeight / 2 + halfGap()
+        const visible = figures.findLastIndex(view => view.getBoundingClientRect().top <= middle)
+        highlight(Math.max(0, visible))
+      },
+    })
+    for (const [index, view] of figures.entries()) {
+      // Change the label halfway across the gap between screenshots.
+      if (index) {
+        ScrollTrigger.create({
+          trigger: view,
+          start: () => 'top center+=' + halfGap(),
+          onEnter: () => highlight(index),
+          onLeaveBack: () => highlight(index - 1),
+        })
+      }
+      gsap.timeline({
+        scrollTrigger: { trigger: view, start: 'top bottom', end: 'bottom top', scrub: true },
+      })
+        .fromTo(view.querySelector('.screen'),
+          { scale: .8, opacity: .2 },
+          { scale: 1, opacity: 1, duration: .24, ease: 'power1.out' })
+        .to(view.querySelector('.screen'), { opacity: .2, filter: 'brightness(.80)', duration: .23, ease: 'none' }, .77)
+    }
+  }, tour)
 }
-for (const link of document.querySelectorAll('a[href="#install"]')) link.addEventListener('click', () => { install.open = true })
-if (location.hash === '#install') openInstructions()
-window.addEventListener('hashchange', () => { if (location.hash === '#install') openInstructions() })
+
+const viewer = $('#viewer')
+for (const link of document.querySelectorAll('.screen')) {
+  link.addEventListener('click', (event) => {
+    if (!viewer.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    const photo = viewer.querySelector('img')
+    photo.src = link.href
+    photo.alt = link.querySelector('img').alt
+    viewer.showModal()
+    $('.viewport').scrollTo(0, 0)
+  })
+}
+viewer.addEventListener('click', (event) => { if (event.target === viewer) viewer.close() })
+
+// All previews use the same exported recording and player.
+const examples = [...document.querySelectorAll('.example')]
+const dots = [...document.querySelectorAll('.pages button')]
+let preview = 0
+function slide(step) {
+  preview = (preview + step + examples.length) % examples.length
+  examples.forEach((example, i) => {
+    example.toggleAttribute('inert', i !== preview)
+    dots[i].setAttribute('aria-pressed', String(i === preview))
+  })
+  if (!reduced.matches) {
+    examples[preview].animate(
+      [{ transform: 'translateX(' + Math.sign(step) * 12 + 'px)' }, { transform: 'none' }],
+      { duration: 240, easing: 'ease-out' },
+    )
+  }
+}
+dots.forEach((dot, i) => {
+  dot.title = dot.getAttribute('aria-label')
+  dot.addEventListener('click', () => { if (preview !== i) slide(i - preview) })
+})
+$('.pager button:first-child').addEventListener('click', () => slide(-1))
+$('.pager button:last-child').addEventListener('click', () => slide(1))
+
+const strip = $('.repeats')
+strip.append(strip.firstElementChild.cloneNode(true))
+const motionButton = $('.ribbon button')
+motionButton.addEventListener('click', () => {
+  const still = $('.ribbon').classList.toggle('still')
+  motionButton.setAttribute('aria-label', still ? '继续滚动文字' : '暂停滚动文字')
+  motionButton.querySelector('use').setAttribute('href', still ? '#play-ic' : '#pause-ic')
+})
+
+function followHash(behavior = 'auto') {
+  if (location.hash === '#install') {
+    $('#install').open = true
+    $('#install').scrollIntoView({ block: 'start', behavior })
+  }
+  const view = tools.findIndex(tool => tool.hash === location.hash)
+  if (view !== -1) {
+    goToView(view, behavior)
+    if (!tourMotion) tour.scrollIntoView({ block: 'start', behavior })
+  }
+}
+for (const link of document.querySelectorAll('a[href="#install"]')) {
+  link.addEventListener('click', () => { $('#install').open = true })
+}
 document.documentElement.classList.add('ready')
+desktop.addEventListener('change', setupTour)
+window.addEventListener('hashchange', () => followHash())
+setupTour()
+// Let the browser and ScrollTrigger finish initial positioning before animating navigation.
+window.addEventListener('load', () => requestAnimationFrame(() => {
+  followHash('instant')
+  document.documentElement.classList.add('nav-ready')
+}))
