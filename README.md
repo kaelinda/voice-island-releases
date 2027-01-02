@@ -2,21 +2,25 @@
 
 # 声屿 · 中文播客剪辑工作台
 
-[下载 Mac 版 v0.3.6](https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.6/Voice-Island-0.3.6-mac-arm64.dmg)　·　[在线试听](https://kaelinda.github.io/voice-island-releases/#listen)　·　[浏览工作台](https://kaelinda.github.io/voice-island-releases/#workspace)　·　[导出示例](https://kaelinda.github.io/voice-island-releases/#outputs)　·　[版本记录](CHANGELOG.md)
+[下载 Mac 版 v0.4.0](https://github.com/kaelinda/voice-island-releases/releases/download/v0.4.0/Voice-Island-0.4.0-mac-arm64.dmg)　·　[在线试听](https://kaelinda.github.io/voice-island-releases/#listen)　·　[浏览工作台](https://kaelinda.github.io/voice-island-releases/#workspace)　·　[导出示例](https://kaelinda.github.io/voice-island-releases/#outputs)　·　[版本记录](CHANGELOG.md)
 
-导入一条中文播客录音，声屿会找出「嗯」「呃」、重复起句等片段。勾选想剪的地方，来回切换原声和剪后试听。导出新的 MP3 时，原始录音仍留在原处。
+导入中文播客录音，点「去口水词」就能试听去掉「嗯」「呃」和重复起句后的效果。想保留某一处语气，点「查看详情」就能单独调整。
 
-![声屿中的演示项目，左侧逐条试听、右侧调整剪口，底部切换原声和过滤播放](docs/screenshots/cut.webp)
+![声屿编辑页中显示去除的口水词和缩短的时长，可试听剪后效果或查看详情](docs/screenshots/quick.webp)
 
 ## 安装
 
-适用于 **Apple 芯片的 Mac，macOS 13 及以上**。安装包约 351 MB，包含本地转写模型、对齐模型和音频工具。
+适用于 **Apple 芯片的 Mac，macOS 13 及以上**。安装包约 406 MB，包含本地转写模型、对齐模型和音频工具。
 
 1. 在 [GitHub Releases](https://github.com/kaelinda/voice-island-releases/releases/latest) 下载以 `.dmg` 结尾的安装包。
 2. 打开 DMG，将「声屿」拖进右侧的「应用程序」。
-3. 从「应用程序」打开声屿，在首页点「试剪 15 秒合成录音」，就能用内置的《海边的录音机》试剪。
+3. 从「应用程序」打开声屿，选择默认工作区 `~/voice-island/` 或指定目录。可以先下载[15 秒示例录音](docs/assets/original.mp3)试剪。
 
-**首次打开**　0.3.6 使用临时签名，未使用 Apple Developer ID 签名，也未经 Apple 公证。macOS 可能阻止首次打开。请核对下载来源与 [SHA-256 校验值](https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.6/SHA256SUMS.txt)，并参阅 [Apple 的安装说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。
+**从旧版升级**　先保存项目并退出旧版，打开 DMG 替换原应用。首次打开旧项目时，声屿会将录音复制到项目的「素材」目录，请保持原录音可用。
+
+**检查更新**　在「工作区设置」可以查看版本号和更新说明。本版的整包升级需要手动下载安装。词库、章节提示和 AI 写作偏好会通过 GitHub 检查更新，下载新模型前由你确认。检查更新时不会上传录音或项目内容。
+
+**首次打开**　0.4.0 使用临时签名，未使用 Apple Developer ID 签名，也未经 Apple 公证。macOS 可能阻止首次打开。请核对下载来源与 [SHA-256 校验值](https://github.com/kaelinda/voice-island-releases/releases/download/v0.4.0/SHA256SUMS.txt)，并参阅 [Apple 的安装说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。
 
 <details>
 <summary>如何核对安装包</summary>
@@ -24,33 +28,30 @@
 如果文件保存在「下载」文件夹，在终端运行下面的命令，将输出与校验文件中的第一行对照。
 
 ```sh
-shasum -a 256 ~/Downloads/Voice-Island-0.3.6-mac-arm64.dmg
+shasum -a 256 ~/Downloads/Voice-Island-0.4.0-mac-arm64.dmg
 ```
 
-本次发布的 DMG 校验值为 `77e4a8574368e6dfc8a064e4aa2660d968eed7b267d81f336562e08d61a6f876`。
+本次发布的 DMG 校验值为 `fcf6e6635ee98336a4b8b2a2e0659ff0e81b881a8116d93f9f54bdfe06919b5c`。
 
 </details>
 
 ## 从一条录音开始
 
-1. **导入**　选择 MP3 或 AAC 编码的 M4A，点「转写并识别口水词」。建议先试单人普通话节目。
-2. **听剪口**　在「精剪」里点一句，再点「连听对比」。先听原句，再听只剪掉这一处的效果。想多留一点气口，可以在右栏拖动剪口，或用加减按钮每次微调 20 毫秒。
-3. **听整期**　打开底部「过滤口水词」跳过已选片段，关闭就回到原声。开关只影响试听。点「试听成品」可检查实际编码后的 MP3。
-4. **另存成品**　点「导出 MP3」。右上角的「剪后字幕」和「剪后笔记」会按新音频重排时间。要对应原录音时，使用「字幕」和「笔记」页的导出按钮。
+1. **导入**　选择 MP3 或 AAC 编码的 M4A，点「转写并生成笔记」。声屿会按时间为每期建立目录。也可以指定已有目录或给本期目录改名。
+2. **试听**　在「编辑」页点「去口水词」。点「试听剪后」回听最近的剪口，或在底部切换「原声 / 剪后」听整期。
+3. **微调**　点「[查看详情](docs/screenshots/cut.webp)」，逐处决定哪些保留、哪些剪掉。剪口起止时间每次能微调 20 毫秒。
+4. **配图和字幕**　在「素材」页导入本期图片与配乐，也能使用公共素材。展开时间线可以调整[字幕](docs/screenshots/subtitles.webp)。点「预览视频」查看成片。
+5. **导出**　点右上角「导出」，音频、逐字稿、字幕和笔记会存到本期「导出」目录。选了图片时还会生成封面和视频。点旁边的箭头可以单独导出某一项。
 
-**用键盘听一遍**　按 ↑ 或 ↓ 换到上一处或下一处，按回车连听。按 A 只听原声，按 B 只听剪后。按 `⌘ /` 查看全部快捷键。
+### 整理逐字稿和节目简介
 
-改错字和剪音频各自独立。项目会引用原录音，后续还要编辑时请将原文件保留在导入时的位置。
+双击逐字稿改字，在「文字校对」[对照净稿与原文](docs/screenshots/changes.webp)。用 `⌘F` 查找文字，点时间回听。改字和剪音频各自独立。
 
-### 整理逐字稿和节目笔记
-
-[对照净稿与原文](docs/screenshots/changes.webp)，点一句回听原声。在「本期词表」加入人名、书名或容易听错的写法，再逐条确认建议。可以导出 Markdown 净稿和 [SRT 字幕](docs/screenshots/subtitles.webp)。
-
-[节目笔记](docs/screenshots/notes.webp)包含标题、简介和章节时间轴。章节可以试听和修改。选择「AI 整理」时，三部分可分别替换，方便保留自己写好的标题或章节。
+在「[简介](docs/screenshots/notes.webp)」里按章节试听，分别复制小宇宙和喜马拉雅的简介。使用「AI 整理」时，可单独采用建议的标题、简介或章节。
 
 ## 试听和示例文件
 
-[《海边的录音机》](https://kaelinda.github.io/voice-island-releases/#listen)是一段 15 秒的中文合成配音。声屿默认选中了一处「嗯」和一次重复的「我想」，两处合计约 1.51 秒。用 0.3.6 复剪后，导出的 MP3 与网页里的剪后音频一致。笔记内容经过人工编辑。工作台截图使用单独编排的演示项目。
+[《海边的录音机》](https://kaelinda.github.io/voice-island-releases/#listen)是一段 15 秒的中文合成配音。示例剪掉了一处「嗯」和一次重复的「我想」，两处合计约 1.51 秒。笔记内容经过人工编辑。工作台截图使用单独编排的演示项目。
 
 [原声 MP3](docs/assets/original.mp3)　·　[剪后 MP3](docs/assets/edited.mp3)　·　[剪后字幕 SRT](docs/assets/edited.srt)　·　[剪后笔记 Markdown](docs/assets/episode.md)
 
@@ -66,4 +67,4 @@ shasum -a 256 ~/Downloads/Voice-Island-0.3.6-mac-arm64.dmg
 
 这里发布安装包、介绍页和使用资料。声屿桌面应用源码未公开。GitHub 自动生成的 Source code 压缩包只对应本仓库的公开内容。
 
-语音识别使用 FunAudioLLM / FunASR、Alibaba Group 的 [SenseVoiceSmall](https://huggingface.co/FunAudioLLM/SenseVoiceSmall)。音频处理使用 [FFmpeg](https://ffmpeg.org/)（LGPL 2.1 或更新版本）及 [LAME](https://lame.sourceforge.io/)。[音频工具配套源码及构建脚本](https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.6/audio-tools-source-9.1.tar.gz)　·　[第三方说明](NOTICE.md)
+语音识别使用 FunAudioLLM / FunASR、Alibaba Group 的 [SenseVoiceSmall](https://huggingface.co/FunAudioLLM/SenseVoiceSmall)。音频处理使用 [FFmpeg](https://ffmpeg.org/)（LGPL 2.1 或更新版本）及 [LAME](https://lame.sourceforge.io/)。[音频工具配套源码及构建脚本](https://github.com/kaelinda/voice-island-releases/releases/download/v0.4.0/audio-tools-source-9.1.tar.gz)　·　[第三方说明](NOTICE.md)
