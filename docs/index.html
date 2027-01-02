@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f6ef">
   <title>声屿｜Mac 上的中文播客剪辑工具</title>
-  <meta name="description" content="用声屿在 Mac 上剪中文播客。对比同一段录音的原声和剪后效果，勾选想去掉的口水词，导出 MP3、字幕和节目笔记。">
+  <meta name="description" content="用声屿在 Mac 上剪中文播客。对比同一段录音的原声和剪后效果，一键去掉口水词，导出 MP3、字幕和节目笔记。">
   <link rel="canonical" href="https://kaelinda.github.io/voice-island-releases/">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
@@ -57,9 +57,9 @@
     <section class="hero wrap" aria-labelledby="headline">
       <div class="hero-copy">
         <h1 class="max-w-5xl" id="headline">剪掉<span class="cross">口水词<svg aria-hidden="true" viewBox="0 0 280 46" preserveAspectRatio="none"><path pathLength="1" d="M6 38Q103 16 274 7"/></svg></span>，<br>留住你的语气。</h1>
-        <p>声屿在 Mac 上帮你剪中文播客。<br>自动标出「嗯」和重复的话，听过再决定剪哪处。</p>
+        <p>声屿在 Mac 上帮你剪中文播客。<br>边读逐字稿边剪掉「嗯」和重复的话，随时回听。</p>
         <div class="actions">
-          <a class="btn" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.6/Voice-Island-0.3.6-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
+          <a class="btn" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.4.0/Voice-Island-0.4.0-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
           <a class="btn listen-link" href="#listen" id="hero-play"><svg aria-hidden="true"><use href="#play-ic"/></svg>试听剪前剪后</a>
         </div>
         <p class="specs">Apple 芯片 <i>·</i> macOS 13 及以上 <i>·</i> <a href="#install">未公证，查看安装说明</a></p>
@@ -111,33 +111,33 @@
           <a href="#subtitles"><svg aria-hidden="true"><use href="#subs-ic"/></svg>字幕</a>
           <a href="#notes"><svg aria-hidden="true"><use href="#note-ic"/></svg>节目笔记</a>
         </nav>
-        <p class="caption">声屿 0.3.6 实机截图，使用演示项目</p>
+        <p class="caption">声屿 0.4.0 实机截图，使用演示项目</p>
       </div>
       <div class="gallery">
         <figure id="cut">
           <a class="screen" href="screenshots/cut.webp" aria-label="放大音频精剪截图">
-            <img loading="lazy" src="screenshots/cut.webp" width="2784" height="1764" alt="左侧选中重复的「我想」，可连听原声与剪后。右侧拖动波形微调剪口，底部显示整段录音。">
+            <img loading="lazy" src="screenshots/cut.webp" width="2784" height="1764" alt="左侧逐字稿标记了重复的「我想」，右侧可试听原声和剪后效果并微调剪口。">
             <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
           </a>
-          <figcaption><h3>先听原句，再听剪后</h3><p>点「连听对比」，听听拿掉这个词后，前后两句接得顺不顺。想多留一点气口，每次可以微调 <span class="unit">20 毫秒</span>。</p></figcaption>
+          <figcaption><h3>先听原句，再听剪后</h3><p>点「去口水词」先听效果，再点「查看详情」逐处回听。想多留一点气口，每次可以微调 <span class="unit">20 毫秒</span>。</p></figcaption>
         </figure>
         <figure id="changes">
           <a class="screen" href="screenshots/changes.webp" aria-label="放大逐字稿截图">
-            <img loading="lazy" src="screenshots/changes.webp" width="2784" height="1764" alt="逐字稿逐句对照原文和净稿，右侧是本期词表和校对建议">
+            <img loading="lazy" src="screenshots/changes.webp" width="2784" height="1764" alt="逐字稿逐句对照原文和净稿，右侧可以发起 AI 校对">
             <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
           </a>
-          <figcaption><h3>拿不准的人名，点一下回听</h3><p>把人名、书名加进本期词表，对照原文确认修改。逐字稿里改了字，原声照样保留。</p></figcaption>
+          <figcaption><h3>拿不准的人名，点一下回听</h3><p>双击正文改字，在「文字校对」里对照原文和净稿。逐字稿里改了字，原声照样保留。</p></figcaption>
         </figure>
         <figure id="subtitles">
           <a class="screen" href="screenshots/subtitles.webp" aria-label="放大字幕截图">
-            <img loading="lazy" src="screenshots/subtitles.webp" width="2784" height="1764" alt="字幕工作台显示逐句的起止时间和 SRT 导出入口">
+            <img loading="lazy" src="screenshots/subtitles.webp" width="2784" height="1764" alt="展开的时间线显示字幕和音频波形，右侧可以编辑字幕和字号">
             <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
           </a>
-          <figcaption><h3>字幕跟着剪后的声音走</h3><p>逐句校对字幕，导出「剪后字幕」就能匹配新 MP3。也可以保留原声时间，另存一份 SRT。</p></figcaption>
+          <figcaption><h3>字幕跟着剪后的声音走</h3><p>展开时间线，在字幕轨里逐句校对，调整画面上的字号。导出的 SRT 可以和剪后 MP3 配合使用。</p></figcaption>
         </figure>
         <figure id="notes">
           <a class="screen" href="screenshots/notes.webp" aria-label="放大节目笔记截图">
-            <img loading="lazy" src="screenshots/notes.webp" width="2784" height="1764" alt="节目笔记中可以修改标题、简介和章节，也能按时间回听">
+            <img loading="lazy" src="screenshots/notes.webp" width="2784" height="1764" alt="简介页提供小宇宙和喜马拉雅两份文案，右侧列出可试听的章节">
             <span class="zoom"><svg aria-hidden="true"><use href="#expand-ic"/></svg>放大</span>
           </a>
           <figcaption><h3>只换简介，保留写好的章节</h3><p>用净稿生成节目笔记，按章节回听。使用「AI 整理」时，标题、简介和章节可以分开替换。</p></figcaption>
@@ -214,17 +214,22 @@
         </details>
         <details>
           <summary>改了逐字稿，原录音也会变吗？</summary>
-          <p>改字只影响逐字稿。在「精剪」里勾选片段，打开「过滤口水词」试听，导出时会另存一条 MP3。项目还要读取原录音，请把原文件留在导入时的位置。</p>
+          <p>改字不会改动原录音。导入时，声屿会将录音复制到本期「素材」目录，剪好的音频会另存到「导出」目录。</p>
         </details>
         <details>
           <summary>使用 AI 校对和整理笔记时，会发送什么？</summary>
           <p>经你确认后，声屿会把需要校对或整理的文字发给你选的服务或工具。</p>
           <p>在「AI 设置」中填写兼容服务的 Base URL、模型名和 API Key，或连接 Mac 上的 Claude Code、Codex。本机工具也可能把文字传给它使用的模型服务。</p>
         </details>
+        <details>
+          <summary>如何从旧版升级？以后在哪里检查更新？</summary>
+          <p>保存项目并退出旧版，下载 DMG 替换原应用。首次打开时选择工作区。旧项目首次打开时需要读取原录音，请保留原文件。</p>
+          <p>在「工作区设置」点「检查更新」可查看新版本号和更新说明。这个版本需要手动下载安装包。词库和模板会在后台刷新，检查更新时不会上传录音。</p>
+        </details>
         <details id="install">
           <summary>怎么安装？Mac 提示无法验证开发者怎么办？</summary>
           <p>需要使用 Apple 芯片、运行 macOS 13 或更新版本的 Mac。下载并打开 DMG，把「声屿」拖进「应用程序」，再从那里打开。</p>
-          <p>0.3.6 使用临时签名，未使用 Apple Developer ID 签名，也未经过 Apple 公证。macOS 可能阻止首次打开。请先确认下载来源，核对<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.6/SHA256SUMS.txt">文件校验值</a>，并参阅 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac">Apple 安装说明</a>。</p>
+          <p>0.4.0 使用临时签名，未使用 Apple Developer ID 签名，也未经过 Apple 公证。macOS 可能阻止首次打开。请先确认下载来源，核对<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.4.0/SHA256SUMS.txt">文件校验值</a>，并参阅 <a href="https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac">Apple 安装说明</a>。</p>
         </details>
       </div>
     </section>
@@ -238,8 +243,8 @@
       <img src="assets/island.webp" alt="" width="1983" height="793" loading="lazy">
       <div class="wrap">
         <h2 id="download-title">用自己的录音试试。</h2>
-        <p>声屿 0.3.6 <i>·</i> Apple 芯片 <i>·</i> macOS 13+ <i>·</i> 约 351 MB</p>
-        <a class="btn" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.6/Voice-Island-0.3.6-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
+        <p>声屿 0.4.0 <i>·</i> Apple 芯片 <i>·</i> macOS 13+ <i>·</i> 约 406 MB</p>
+        <a class="btn" href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.4.0/Voice-Island-0.4.0-mac-arm64.dmg"><svg aria-hidden="true"><use href="#download-ic"/></svg>下载 Mac 版</a>
         <p class="notice">此版本未经 Apple 公证。<a href="#install">查看安装说明</a></p>
       </div>
     </section>
@@ -253,7 +258,7 @@
         <a href="https://github.com/kaelinda/voice-island-releases/blob/main/NOTICE.md">第三方许可</a>
       </nav>
     </div>
-    <p class="wrap attribution">本地转写使用 <a href="https://huggingface.co/FunAudioLLM/SenseVoiceSmall">SenseVoiceSmall</a>（FunAudioLLM / FunASR，Alibaba Group）。音频处理使用 FFmpeg（LGPL 2.1+）及 LAME。<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.3.6/audio-tools-source-9.1.tar.gz">下载音频工具源码及构建脚本</a></p>
+    <p class="wrap attribution">本地转写使用 <a href="https://huggingface.co/FunAudioLLM/SenseVoiceSmall">SenseVoiceSmall</a>（FunAudioLLM / FunASR，Alibaba Group）。音频处理使用 FFmpeg（LGPL 2.1+）及 LAME。<a href="https://github.com/kaelinda/voice-island-releases/releases/download/v0.4.0/audio-tools-source-9.1.tar.gz">下载音频工具源码及构建脚本</a></p>
   </footer>
 </body>
 </html>

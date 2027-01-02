@@ -1,0 +1,34 @@
+{
+  "policy": {
+    "schema": 1,
+    "issuedAt": 1798912419508,
+    "latestVersion": "0.4.0",
+    "minSupportedVersion": "0.0.0",
+    "forceUpdate": false,
+    "silent": false,
+    "rolloutPercentage": 100,
+    "title": "一边读逐字稿，一边剪播客",
+    "releaseNotes": [
+      "逐字稿和精剪合并到「编辑」，点「去口水词」就能试听剪后效果，也可以展开详情微调。",
+      "每期录音、图片、配乐和成品分目录保存，支持指定目录和重命名。",
+      "重新设计成片预览，支持切换镜头、查看剪后波形和全屏播放。",
+      "在「工作区设置」里查看新版本号和更新说明。本版通过 GitHub 下载新版 DMG，手动安装。",
+      "词库、章节提示和 AI 写作偏好可在后台更新，转写模型按需下载。"
+    ],
+    "manualDownload": true,
+    "resources": {
+      "version": "1.0.0",
+      "fillers": [
+        "怎么说来着",
+        "该怎么说呢"
+      ],
+      "chapterMarkers": [
+        "再说第二点",
+        "接下来我们"
+      ],
+      "notesStyle": "简介优先保留本期讨论的具体问题和故事细节。",
+      "proofStyle": "重点核对同一人名在上下文中是否一致。"
+    }
+  },
+  "signature": "zIR46VP+EEdFGkjH+umuk6CVxAArVDNsJgSWtsuMd7g3DWAqnhLieDw+gsKlpYh31qLRhKqQbPlFOuRf5aJUAQ=="
+}
